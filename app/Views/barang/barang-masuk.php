@@ -41,3 +41,13 @@
     </div>
   </div>
 </div>
+
+<script>
+  // Inisialisasi Select2 pada elemen select
+  $(document).ready(function() {
+      $('select[name="id_barang"]').select2({
+          placeholder: "-- Pilih Barang --",
+          width: '100%'
+      });
+  });
+</script>

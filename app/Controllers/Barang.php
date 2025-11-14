@@ -2,10 +2,47 @@
 
 class Barang extends Controller
 {
+    public function __construct() {
+        $this->middleware('auth');
+         if (!isset($_SESSION['user_id'])) {
+            Response::redirect('/auth/login');
+        }
+    }
     public function index()
     {
+       
+
         $data['judul'] = 'Daftar Barang';
-        $data['barang'] = $this->model('BarangModel')->getBarang();
+
+        // Search parameter
+        $search = isset($_GET['search']) ? trim($_GET['search']) : '';
+
+        // Pagination settings
+        $per_page = 10; // Items per page
+        $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+        $page = max(1, $page); // Ensure page is at least 1
+        $offset = ($page - 1) * $per_page;
+
+        // Get paginated data with search
+        $data['barang'] = $this->model('BarangModel')->getBarang($per_page, $offset, $search);
+
+        // Get total count for pagination with search
+        $total_items = $this->model('BarangModel')->getTotalBarang($search);
+        $total_pages = ceil($total_items / $per_page);
+
+        // Pagination data
+        $data['pagination'] = [
+            'current_page' => $page,
+            'total_pages' => $total_pages,
+            'per_page' => $per_page,
+            'total_items' => $total_items,
+            'has_previous' => $page > 1,
+            'has_next' => $page < $total_pages,
+            'previous_page' => $page - 1,
+            'next_page' => $page + 1,
+            'search' => $search
+        ];
+
         $this->view('barang/index', $data);
     }
 

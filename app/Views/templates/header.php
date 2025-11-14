@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $judul; ?></title>
+
     <!-- sweer alert-->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -20,6 +21,7 @@
 $url = $_GET['url'] ?? '';
 $segment = explode('/', trim($url, '/'))[0] ?? 'home';
 ?>
+  <?php if (isset($_SESSION['user_id'])): ?>
 <nav class="navbar navbar-dark bg-dark navbar-expand-lg px-5">
 
    
@@ -36,14 +38,23 @@ $segment = explode('/', trim($url, '/'))[0] ?? 'home';
     <!-- Menu Navigasi -->
     <div class="collapse navbar-collapse" id="navbarMenu">
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a class="nav-link <?= ($segment === '' || $segment === 'home') ? 'active' : '' ?>" href="<?php echo BASEURL?>/">Home</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link <?= ($segment === 'barang') ? 'active' : '' ?>" href="<?php echo BASEURL?>/barang">Barang</a>
-        </li>
-      </ul>
-    </div>
-</nav>
+          <li class="nav-item">
+            <a class="nav-link <?= ($segment === '' || $segment === 'home') ? 'active' : '' ?>" href="<?php echo BASEURL?>/">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link <?= ($segment === 'barang') ? 'active' : '' ?>" href="<?php echo BASEURL?>/barang">Barang</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fas fa-user"></i> <?php echo htmlspecialchars($_SESSION['username']); ?>
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="userDropdown">
+              <li><a class="dropdown-item" href="<?php echo BASEURL?>/auth/logout">Logout</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </nav>
+    <?php endif; ?>
 
 

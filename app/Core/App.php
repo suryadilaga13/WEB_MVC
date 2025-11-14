@@ -15,17 +15,28 @@ class App {
         require_once '../app/Controllers/' . $this->controller . '.php';
         $this->controller = new $this->controller;
 
-      
         if (!empty($url[1]) && method_exists($this->controller, $url[1])) {
             $this->method = $url[1];
             unset($url[1]);
         }
 
-     
         $this->params = $url ? array_values($url) : [];
 
-    
+        // Run middlewares before calling the method
+        $this->runMiddlewares();
+
         call_user_func_array([$this->controller, $this->method], $this->params);
+    }
+
+    private function runMiddlewares() {
+        if (property_exists($this->controller, 'middlewares') && !empty($this->controller->middlewares)) {
+            foreach ($this->controller->middlewares as $middleware) {
+                $middlewareInstance = new Middleware();
+                if (method_exists($middlewareInstance, $middleware)) {
+                    $middlewareInstance->$middleware();
+                }
+            }
+        }
     }
 
     private function parseURL() {

@@ -8,9 +8,38 @@ class BarangModel  {
         $this->db = new Database;
     }
 
-    public function getBarang() {
-        $this->db->query("SELECT * FROM {$this->table}");
+    public function getBarang($limit = null, $offset = 0, $search = '') {
+        $query = "SELECT * FROM {$this->table}";
+        $whereClause = '';
+        if (!empty($search)) {
+            $whereClause = " WHERE kode_barang LIKE :search OR nama_barang LIKE :search OR kategori LIKE :search OR ukuran LIKE :search OR warna LIKE :search";
+        }
+        $query .= $whereClause;
+        if ($limit !== null) {
+            $query .= " LIMIT :limit OFFSET :offset";
+        }
+        $this->db->query($query);
+        if (!empty($search)) {
+            $this->db->bind(':search', '%' . $search . '%');
+        }
+        if ($limit !== null) {
+            $this->db->bind(':limit', $limit, PDO::PARAM_INT);
+            $this->db->bind(':offset', $offset, PDO::PARAM_INT);
+        }
         return $this->db->resultSet();
+    }
+
+    public function getTotalBarang($search = '') {
+        $query = "SELECT COUNT(*) as total FROM {$this->table}";
+        if (!empty($search)) {
+            $query .= " WHERE kode_barang LIKE :search OR nama_barang LIKE :search OR kategori LIKE :search OR ukuran LIKE :search OR warna LIKE :search";
+        }
+        $this->db->query($query);
+        if (!empty($search)) {
+            $this->db->bind(':search', '%' . $search . '%');
+        }
+        $result = $this->db->single();
+        return $result['total'];
     }
 
     public function tambahBarang($data){
@@ -22,7 +51,7 @@ class BarangModel  {
         $this->db->bind(':kategori', $data['kategori']);
         $this->db->bind(':ukuran', $data['ukuran']);
         $this->db->bind(':warna', $data['warna']);
-        $this->db->bind(':stok', 0); // Set stok awal ke 0
+        $this->db->bind(':stok', 0); 
         $this->db->execute();
         return $this->db->rowCount();
     }
@@ -81,8 +110,7 @@ public function updateStok($id_barang, $jumlah){
         $this->db->bind(':id', $id);
         $data = $this->db->single();
         if ($data) {
-            // Restore stok
-            $this->updateStok($data['id_barang'], -$data['jumlah']); // Kurangi stok yang sebelumnya ditambah
+            $this->updateStok($data['id_barang'], -$data['jumlah']); 
             // Hapus record
             $this->db->query("DELETE FROM barang_masuk WHERE id_masuk = :id");
             $this->db->bind(':id', $id);
@@ -99,9 +127,9 @@ public function updateStok($id_barang, $jumlah){
         $data = $this->db->single();
         if ($data) {
             // Restore stok
-            $this->updateStok($data['id_barang'], $data['jumlah']); // Tambah stok yang sebelumnya dikurangi
+            $this->updateStok($data['id_barang'], $data['jumlah']); 
             // Hapus record
-            $this->db->query("DELETE FROM barang_keluar WHERE id_keluar = :id");
+            $this->db->query("DELETE FROM barang_keluar WHERE id_keluar = :id");                                 
             $this->db->bind(':id', $id);
             $this->db->execute();
             return $this->db->rowCount();

@@ -2,6 +2,13 @@
 
 
 class Controller {
+    protected $middlewares = [];
+
+    public function middleware($middleware) {
+        $this->middlewares[] = $middleware;
+        return $this;
+    }
+
     public function view($view, $data = []) {
         // Extract data for use in views
         extract($data);

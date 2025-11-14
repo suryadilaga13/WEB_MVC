@@ -5,6 +5,8 @@
     <h6 class="text-muted">Manajemen Barang</h6>
   </div>
 
+
+
   <!-- Menu Navigasi -->
 <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
     <a href="<?php echo BASEURL?>/barang/tambah" class="btn btn-primary btn-sm">Tambah Barang Baru</a>
@@ -13,7 +15,18 @@
     <a href="<?php echo BASEURL?>/barang/daftarMasuk" class="btn btn-info btn-sm text-white">Lihat Barang Masuk</a>
     <a href="<?php echo BASEURL?>/barang/daftarKeluar" class="btn btn-warning btn-sm text-white">Lihat Barang Keluar</a>
   </div>
-
+  <!-- Search Form -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <form method="GET" action="<?php echo BASEURL ?>/barang" class="d-flex">
+        <input type="text" name="search" class="form-control me-2" placeholder="Cari berdasarkan kode, nama, kategori, ukuran, warna..." value="<?php echo htmlspecialchars($pagination['search']); ?>">
+        <button type="submit" class="btn btn-outline-primary">Cari</button>
+        <?php if (!empty($pagination['search'])): ?>
+          <a href="<?php echo BASEURL ?>/barang" class="btn btn-outline-secondary ms-2">Reset</a>
+        <?php endif; ?>
+      </form>
+    </div>
+  </div>
   <!-- Daftar Stok Barang -->
   <div class="card shadow-sm">
     <div class="card-header bg-primary text-white">
@@ -61,4 +74,55 @@
       </table>
     </div>
   </div>
+
+  <!-- Pagination -->
+  <?php if ($pagination['total_pages'] > 1): ?>
+    <nav aria-label="Pagination" class="mt-4">
+      <ul class="pagination justify-content-center">
+        <!-- Previous Button -->
+        <?php if ($pagination['has_previous']): ?>
+          <li class="page-item">
+            <a class="page-link" href="<?php echo BASEURL ?>/barang?page=<?php echo $pagination['previous_page']; ?><?php echo !empty($pagination['search']) ? '&search=' . urlencode($pagination['search']) : ''; ?>" aria-label="Previous">
+              <span aria-hidden="true">&laquo;</span>
+            </a>
+          </li>
+        <?php else: ?>
+          <li class="page-item disabled">
+            <span class="page-link">&laquo;</span>
+          </li>
+        <?php endif; ?>
+
+        <!-- Page Numbers -->
+        <?php
+        $start_page = max(1, $pagination['current_page'] - 2);
+        $end_page = min($pagination['total_pages'], $pagination['current_page'] + 2);
+        for ($i = $start_page; $i <= $end_page; $i++):
+        ?>
+          <li class="page-item <?php echo ($i == $pagination['current_page']) ? 'active' : ''; ?>">
+            <a class="page-link" href="<?php echo BASEURL ?>/barang?page=<?php echo $i; ?><?php echo !empty($pagination['search']) ? '&search=' . urlencode($pagination['search']) : ''; ?>"><?php echo $i; ?></a>
+          </li>
+        <?php endfor; ?>
+
+        <!-- Next Button -->
+        <?php if ($pagination['has_next']): ?>
+          <li class="page-item">
+            <a class="page-link" href="<?php echo BASEURL ?>/barang?page=<?php echo $pagination['next_page']; ?><?php echo !empty($pagination['search']) ? '&search=' . urlencode($pagination['search']) : ''; ?>" aria-label="Next">
+              <span aria-hidden="true">&raquo;</span>
+            </a>
+          </li>
+        <?php else: ?>
+          <li class="page-item disabled">
+            <span class="page-link">&raquo;</span>
+          </li>
+        <?php endif; ?>
+      </ul>
+    </nav>
+
+    <!-- Pagination Info -->
+    <div class="text-center text-muted mt-2">
+      Showing <?php echo (($pagination['current_page'] - 1) * $pagination['per_page']) + 1; ?> to
+      <?php echo min($pagination['current_page'] * $pagination['per_page'], $pagination['total_items']); ?> of
+      <?php echo $pagination['total_items']; ?> entries
+    </div>
+  <?php endif; ?>
 </div>
