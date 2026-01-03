@@ -5,15 +5,16 @@
     </div>
     <div class="card-body">
       <form action="<?php echo BASEURL?>/barang/barangMasuk" method="POST">
+        <?php Csrf::token(); ?>
 
         <!-- Pilih Barang -->
         <div class="mb-3">
           <label class="form-label">Pilih Barang</label>
-          <select name="id_barang" class="form-select" required>
+          <select name="product_id" class="form-select" required>
             <option value="">-- Pilih Barang --</option>
             <?php foreach($barang as $b): ?>
-              <option value="<?php echo $b['id_barang']; ?>">
-                <?php echo $b['kode_barang'] . ' - ' . $b['nama_barang'] . ' (Stok: ' . $b['stok'] . ')'; ?>
+              <option value="<?php echo $b['product_id']; ?>">
+                <?php echo $b['product_code'] . ' - ' . $b['product_name'] . ' (Stok: ' . $b['stock'] . ')'; ?>
               </option>
             <?php endforeach; ?>
           </select>
@@ -22,13 +23,13 @@
         <!-- Jumlah Masuk -->
         <div class="mb-3">
           <label class="form-label">Jumlah Masuk</label>
-          <input type="number" name="jumlah" class="form-control" min="1" required>
+          <input type="number" name="quantity" class="form-control" min="1" required>
         </div>
 
         <!-- Keterangan -->
         <div class="mb-3">
           <label class="form-label">Keterangan</label>
-          <textarea name="keterangan" rows="2" class="form-control" placeholder="Opsional"></textarea>
+          <textarea name="notes" rows="2" class="form-control" placeholder="Opsional"></textarea>
         </div>
 
         <!-- Tombol Aksi -->
@@ -45,7 +46,7 @@
 <script>
   // Inisialisasi Select2 pada elemen select
   $(document).ready(function() {
-      $('select[name="id_barang"]').select2({
+      $('select[name="product_id"]').select2({
           placeholder: "-- Pilih Barang --",
           width: '100%'
       });

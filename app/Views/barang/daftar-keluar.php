@@ -31,14 +31,14 @@
             <?php foreach($barang_keluar as $bk): ?>
               <tr>
                 <td class="text-center"><?php echo $no++; ?></td>
-                <td><?php echo htmlspecialchars($bk['kode_barang']); ?></td>
-                <td><?php echo htmlspecialchars($bk['nama_barang']); ?></td>
-                <td class="text-center"><?php echo htmlspecialchars($bk['jumlah']); ?></td>
-                <td><?php echo htmlspecialchars($bk['tujuan']); ?></td>
-                <td class="text-center"><?php echo date('d-m-Y H:i', strtotime($bk['tanggal_keluar'])); ?></td>
-                <td><?php echo htmlspecialchars($bk['keterangan']); ?></td>
+                <td><?php echo htmlspecialchars($bk['product_code']); ?></td>
+                <td><?php echo htmlspecialchars($bk['product_name']); ?></td>
+                <td class="text-center"><?php echo htmlspecialchars($bk['quantity']); ?></td>
+                <td><?php echo htmlspecialchars($bk['destination']); ?></td>
+                <td class="text-center"><?php echo date('d-m-Y H:i', strtotime($bk['transaction_date'])); ?></td>
+                <td><?php echo htmlspecialchars($bk['notes']); ?></td>
                 <td class="text-center">
-                  <a href="<?php echo BASEURL?>/barang/hapusKeluar/<?php echo $bk['id_keluar']; ?>"
+                  <a href="<?php echo BASEURL?>/barang/hapusKeluar/<?php echo $bk['transaction_id']; ?>"
                      class="btn btn-sm btn-outline-danger"
                      onclick="return confirm('Yakin hapus record barang keluar ini?')">
                      Hapus

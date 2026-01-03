@@ -6,6 +6,7 @@ class App {
     protected $params = [];
 
     public function __construct() {
+     Csrf::check();
         $url = $this->parseURL();
         if (!empty($url[0]) && file_exists('../app/Controllers/' . ucfirst($url[0]) . '.php')) {
             $this->controller = ucfirst($url[0]);
@@ -47,16 +48,4 @@ class App {
         }
         return [];
     }
-
-
-//     public function __construct() {
-
-//         $url = $_GET['url'];
-//         //  $url = rtrim($url, '/');
-//         //  $url = filter_var($url, FILTER_SANITIZE_URL);
-//          $url = explode('/', $url);
-//         var_dump($url);
-//         die;
-        
-//     }
- }
+}

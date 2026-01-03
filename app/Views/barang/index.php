@@ -14,6 +14,16 @@
     <a href="<?php echo BASEURL?>/barang/keluar" class="btn btn-danger btn-sm">Tambah Barang Keluar</a>
     <a href="<?php echo BASEURL?>/barang/daftarMasuk" class="btn btn-info btn-sm text-white">Lihat Barang Masuk</a>
     <a href="<?php echo BASEURL?>/barang/daftarKeluar" class="btn btn-warning btn-sm text-white">Lihat Barang Keluar</a>
+    <div class="dropdown">
+      <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+        Kelola Master Data
+      </button>
+      <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+        <li><a class="dropdown-item" href="<?php echo BASEURL?>/barang/categories">Kategori</a></li>
+        <li><a class="dropdown-item" href="<?php echo BASEURL?>/barang/sizes">Ukuran</a></li>
+        <li><a class="dropdown-item" href="<?php echo BASEURL?>/barang/colors">Warna</a></li>
+      </ul>
+    </div>
   </div>
   <!-- Search Form -->
   <div class="row mb-4">
@@ -49,16 +59,16 @@
           <?php if (!empty($barang)): ?>
             <?php foreach ($barang as $b): ?>
               <tr>
-                <td><?php echo htmlspecialchars($b['kode_barang']); ?></td>
-                <td><?php echo htmlspecialchars($b['nama_barang']); ?></td>
-                <td><?php echo htmlspecialchars($b['kategori']); ?></td>
-                <td><?php echo htmlspecialchars($b['ukuran']); ?></td>
-                <td><?php echo htmlspecialchars($b['warna']); ?></td>
-                <td class="text-center"><?php echo htmlspecialchars($b['stok']); ?></td>
+                <td><?php echo htmlspecialchars($b['product_code']); ?></td>
+                <td><?php echo htmlspecialchars($b['product_name']); ?></td>
+                <td><?php echo htmlspecialchars($b['category_name']); ?></td>
+                <td><?php echo htmlspecialchars($b['size_name']); ?></td>
+                <td><?php echo htmlspecialchars($b['color_name']); ?></td>
+                <td class="text-center"><?php echo htmlspecialchars($b['stock']); ?></td>
                 <td class="text-center">
-                  <a href="<?php echo BASEURL?>/barang/edit/<?php echo $b['id_barang']; ?>" class="btn btn-sm btn-outline-primary">Edit</a>
-                  <a href="<?php echo BASEURL?>/barang/hapus/<?php echo $b['id_barang']; ?>" 
-                     onclick="return confirm('Yakin hapus barang ini?')" 
+                  <a href="<?php echo BASEURL?>/barang/edit/<?php echo $b['product_id']; ?>" class="btn btn-sm btn-outline-primary">Edit</a>
+                  <a href="<?php echo BASEURL?>/barang/hapus/<?php echo $b['product_id']; ?>"
+                     onclick="return confirm('Yakin hapus barang ini?')"
                      class="btn btn-sm btn-outline-danger">Hapus</a>
                 </td>
               </tr>

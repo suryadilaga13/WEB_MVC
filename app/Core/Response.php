@@ -33,8 +33,11 @@ class Response {
                             icon: '$icon',
                             title: '". ucfirst($flash['type']) ."',
                             text: '". addslashes($flash['message']) ."',
-                            timer: 2000,
-                            showConfirmButton: false
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            timer: 3000,
+                            timerProgressBar: true
                         });
                     });
                 </script>

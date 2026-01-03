@@ -49,15 +49,28 @@ class Barang extends Controller
     public function tambah()
     {
         $data['judul'] = 'Tambah Barang';
+        $data['categories'] = $this->model('BarangModel')->getCategories();
+        $data['sizes'] = $this->model('BarangModel')->getSizes();
+        $data['colors'] = $this->model('BarangModel')->getColors();
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $result = $this->model('BarangModel')->tambahBarang($_POST);
+            try {
+                $result = $this->model('BarangModel')->tambahBarang($_POST);
 
-            if ($result > 0) {
-                Response::setFlash('success', 'Barang berhasil ditambahkan');
-                Response::redirect('/barang');
-            } else {
-                Response::setFlash('error', 'Gagal menambahkan barang');
+                if ($result > 0) {
+                    Response::setFlash('success', 'Barang berhasil ditambahkan');
+                    Response::redirect('/barang');
+                } else {
+                    Response::setFlash('error', 'Gagal menambahkan barang');
+                    Response::redirect('/barang/tambah');
+                }
+            } catch (Exception $e) {
+                // Handle duplicate entry error
+                if (strpos($e->getMessage(), 'Duplicate entry') !== false) {
+                    Response::setFlash('error', 'Kode produk sudah ada. Silakan gunakan kode yang berbeda.');
+                } else {
+                    Response::setFlash('error', 'Terjadi kesalahan: ' . $e->getMessage());
+                }
                 Response::redirect('/barang/tambah');
             }
         }
@@ -69,6 +82,9 @@ class Barang extends Controller
     {
         $data['judul'] = 'Edit Barang';
         $data['barang'] = $this->model('BarangModel')->getBarangById($id);
+        $data['categories'] = $this->model('BarangModel')->getCategories();
+        $data['sizes'] = $this->model('BarangModel')->getSizes();
+        $data['colors'] = $this->model('BarangModel')->getColors();
 
         if (!$data['barang']) {
             Response::setFlash('error', 'Barang tidak ditemukan');
@@ -76,7 +92,7 @@ class Barang extends Controller
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $_POST['id_barang'] = $id;
+            $_POST['product_id'] = $id;
             $result = $this->model('BarangModel')->ubahBarang($_POST);
 
             if ($result > 0) {
@@ -107,13 +123,12 @@ class Barang extends Controller
         $data['barang'] = $this->model('BarangModel')->getBarang();
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $id_barang  = $_POST['id_barang'];
-            $jumlah     = $_POST['jumlah'];
-            $keterangan = $_POST['keterangan'];
+            $product_id = $_POST['product_id'];
+            $quantity   = $_POST['quantity'];
+            $notes      = $_POST['notes'];
 
             // Simpan data dan update stok
-            $this->model('BarangModel')->tambahBarangMasuk($id_barang, $jumlah, $keterangan);
-            $this->model('BarangModel')->updateStok($id_barang, $jumlah);
+            $this->model('BarangModel')->tambahBarangMasuk($product_id, $quantity, $notes);
 
             Response::setFlash('success', 'Barang masuk berhasil disimpan');
             Response::redirect('/barang');
@@ -135,21 +150,20 @@ class Barang extends Controller
         $data['barang'] = $this->model('BarangModel')->getBarang();
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $id_barang  = $_POST['id_barang'];
-            $jumlah     = $_POST['jumlah'];
-            $tujuan     = $_POST['tujuan'];
-            $keterangan = $_POST['keterangan'];
+            $product_id = $_POST['product_id'];
+            $quantity   = $_POST['quantity'];
+            $destination = $_POST['destination'];
+            $notes      = $_POST['notes'];
 
             // Validasi stok
-            $barang = $this->model('BarangModel')->getBarangById($id_barang);
-            if ($barang['stok'] < $jumlah) {
+            $barang = $this->model('BarangModel')->getBarangById($product_id);
+            if ($barang['stock'] < $quantity) {
                 Response::setFlash('error', 'Stok tidak mencukupi');
                 Response::redirect('/barang/keluar');
             }
 
             // Simpan ke tabel dan kurangi stok
-            $this->model('BarangModel')->tambahBarangKeluar($id_barang, $jumlah, $tujuan, $keterangan);
-            $this->model('BarangModel')->updateStok($id_barang, -$jumlah);
+            $this->model('BarangModel')->tambahBarangKeluar($product_id, $quantity, $destination, $notes);
 
             Response::setFlash('success', 'Barang keluar berhasil disimpan');
             Response::redirect('/barang');
@@ -183,5 +197,200 @@ class Barang extends Controller
             Response::setFlash('error', 'Gagal menghapus data barang keluar');
         }
         Response::redirect('/barang/daftarKeluar');
+    }
+
+    // Category Management
+    public function categories()
+    {
+        $data['judul'] = 'Kelola Kategori';
+        $data['categories'] = $this->model('BarangModel')->getCategories();
+        $this->view('barang/categories', $data);
+    }
+
+    public function tambahCategory()
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $name = trim($_POST['category_name']);
+            if (!empty($name)) {
+                $result = $this->model('BarangModel')->addCategory($name);
+                if ($result > 0) {
+                    Response::setFlash('success', 'Kategori berhasil ditambahkan');
+                } else {
+                    Response::setFlash('error', 'Gagal menambahkan kategori');
+                }
+            } else {
+                Response::setFlash('error', 'Nama kategori tidak boleh kosong');
+            }
+        }
+        Response::redirect('/barang/categories');
+    }
+
+    public function editCategory($id)
+    {
+        $data['judul'] = 'Edit Kategori';
+        $data['category'] = $this->model('BarangModel')->getCategoryById($id);
+        if (!$data['category']) {
+            Response::setFlash('error', 'Kategori tidak ditemukan');
+            Response::redirect('/barang/categories');
+        }
+        $this->view('barang/edit-category', $data);
+    }
+
+    public function updateCategory($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $name = trim($_POST['category_name']);
+            if (!empty($name)) {
+                $result = $this->model('BarangModel')->updateCategory($id, $name);
+                if ($result > 0) {
+                    Response::setFlash('success', 'Kategori berhasil diperbarui');
+                } else {
+                    Response::setFlash('warning', 'Tidak ada perubahan');
+                }
+            } else {
+                Response::setFlash('error', 'Nama kategori tidak boleh kosong');
+            }
+        }
+        Response::redirect('/barang/categories');
+    }
+
+    public function hapusCategory($id)
+    {
+        if ($this->model('BarangModel')->deleteCategory($id) > 0) {
+            Response::setFlash('success', 'Kategori berhasil dihapus');
+        } else {
+            Response::setFlash('error', 'Gagal menghapus kategori');
+        }
+        Response::redirect('/barang/categories');
+    }
+
+    // Size Management
+    public function sizes()
+    {
+        $data['judul'] = 'Kelola Ukuran';
+        $data['sizes'] = $this->model('BarangModel')->getSizes();
+        $this->view('barang/sizes', $data);
+    }
+
+    public function tambahSize()
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $name = trim($_POST['size_name']);
+            if (!empty($name)) {
+                $result = $this->model('BarangModel')->addSize($name);
+                if ($result > 0) {
+                    Response::setFlash('success', 'Ukuran berhasil ditambahkan');
+                } else {
+                    Response::setFlash('error', 'Gagal menambahkan ukuran');
+                }
+            } else {
+                Response::setFlash('error', 'Nama ukuran tidak boleh kosong');
+            }
+        }
+        Response::redirect('/barang/sizes');
+    }
+
+    public function editSize($id)
+    {
+        $data['judul'] = 'Edit Ukuran';
+        $data['size'] = $this->model('BarangModel')->getSizeById($id);
+        if (!$data['size']) {
+            Response::setFlash('error', 'Ukuran tidak ditemukan');
+            Response::redirect('/barang/sizes');
+        }
+        $this->view('barang/edit-size', $data);
+    }
+
+    public function updateSize($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $name = trim($_POST['size_name']);
+            if (!empty($name)) {
+                $result = $this->model('BarangModel')->updateSize($id, $name);
+                if ($result > 0) {
+                    Response::setFlash('success', 'Ukuran berhasil diperbarui');
+                } else {
+                    Response::setFlash('warning', 'Tidak ada perubahan');
+                }
+            } else {
+                Response::setFlash('error', 'Nama ukuran tidak boleh kosong');
+            }
+        }
+        Response::redirect('/barang/sizes');
+    }
+
+    public function hapusSize($id)
+    {
+        if ($this->model('BarangModel')->deleteSize($id) > 0) {
+            Response::setFlash('success', 'Ukuran berhasil dihapus');
+        } else {
+            Response::setFlash('error', 'Gagal menghapus ukuran');
+        }
+        Response::redirect('/barang/sizes');
+    }
+
+    // Color Management
+    public function colors()
+    {
+        $data['judul'] = 'Kelola Warna';
+        $data['colors'] = $this->model('BarangModel')->getColors();
+        $this->view('barang/colors', $data);
+    }
+
+    public function tambahColor()
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $name = trim($_POST['color_name']);
+            if (!empty($name)) {
+                $result = $this->model('BarangModel')->addColor($name);
+                if ($result > 0) {
+                    Response::setFlash('success', 'Warna berhasil ditambahkan');
+                } else {
+                    Response::setFlash('error', 'Gagal menambahkan warna');
+                }
+            } else {
+                Response::setFlash('error', 'Nama warna tidak boleh kosong');
+            }
+        }
+        Response::redirect('/barang/colors');
+    }
+
+    public function editColor($id)
+    {
+        $data['judul'] = 'Edit Warna';
+        $data['color'] = $this->model('BarangModel')->getColorById($id);
+        if (!$data['color']) {
+            Response::setFlash('error', 'Warna tidak ditemukan');
+            Response::redirect('/barang/colors');
+        }
+        $this->view('barang/edit-color', $data);
+    }
+
+    public function updateColor($id)
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $name = trim($_POST['color_name']);
+            if (!empty($name)) {
+                $result = $this->model('BarangModel')->updateColor($id, $name);
+                if ($result > 0) {
+                    Response::setFlash('success', 'Warna berhasil diperbarui');
+                } else {
+                    Response::setFlash('warning', 'Tidak ada perubahan');
+                }
+            } else {
+                Response::setFlash('error', 'Nama warna tidak boleh kosong');
+            }
+        }
+        Response::redirect('/barang/colors');
+    }
+
+    public function hapusColor($id)
+    {
+        if ($this->model('BarangModel')->deleteColor($id) > 0) {
+            Response::setFlash('success', 'Warna berhasil dihapus');
+        } else {
+            Response::setFlash('error', 'Gagal menghapus warna');
+        }
+        Response::redirect('/barang/colors');
     }
 }

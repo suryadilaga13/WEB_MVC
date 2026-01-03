@@ -1,7 +1,7 @@
 <?php
 
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', ''); 
-define('DB_NAME', 'mvc_app');
-define('BASEURL', 'http://localhost/web_mvc/public');
+define('DB_HOST', $_ENV['DB_HOST'] ?? 'localhost');
+define('DB_USER', $_ENV['DB_USER'] ?? 'root');
+define('DB_PASS', $_ENV['DB_PASS'] ?? ''); 
+define('DB_NAME', $_ENV['DB_NAME'] ?? 'mvc_app');
+define('BASEURL', $_ENV['BASEURL'] ?? 'http://localhost:8080/web_mvc/public');

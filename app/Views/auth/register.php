@@ -7,6 +7,7 @@
         </div>
         <div class="card-body">
           <form action="<?php echo BASEURL ?>/auth/register" method="POST">
+            <?php Csrf::token(); ?>
             <div class="mb-3">
               <label for="username" class="form-label">Username</label>
               <input type="text" class="form-control" id="username" name="username" required>

@@ -30,13 +30,13 @@
             <?php foreach($barang_masuk as $bm): ?>
               <tr>
                 <td class="text-center"><?php echo $no++; ?></td>
-                <td><?php echo htmlspecialchars($bm['kode_barang']); ?></td>
-                <td><?php echo htmlspecialchars($bm['nama_barang']); ?></td>
-                <td class="text-center"><?php echo htmlspecialchars($bm['jumlah']); ?></td>
-                <td class="text-center"><?php echo date('d-m-Y H:i', strtotime($bm['tanggal_masuk'])); ?></td>
-                <td><?php echo htmlspecialchars($bm['keterangan']); ?></td>
+                <td><?php echo htmlspecialchars($bm['product_code']); ?></td>
+                <td><?php echo htmlspecialchars($bm['product_name']); ?></td>
+                <td class="text-center"><?php echo htmlspecialchars($bm['quantity']); ?></td>
+                <td class="text-center"><?php echo date('d-m-Y H:i', strtotime($bm['transaction_date'])); ?></td>
+                <td><?php echo htmlspecialchars($bm['notes']); ?></td>
                 <td class="text-center">
-                  <a href="<?php echo BASEURL?>/barang/hapusMasuk/<?php echo $bm['id_masuk']; ?>" 
+                  <a href="<?php echo BASEURL?>/barang/hapusMasuk/<?php echo $bm['transaction_id']; ?>"
                      class="btn btn-sm btn-outline-danger"
                      onclick="return confirm('Yakin hapus record barang masuk ini?')">
                      Hapus
