@@ -46,4 +46,15 @@ class Response {
             unset($_SESSION['flash']);
         }
     }
+
+    public static function apiResponse($status = 200, $message = '', $data = []) {
+        header('Content-Type: application/json');
+        http_response_code($status);
+        echo json_encode([
+            'status' => $status,
+            'message' => $message,
+            'data' => $data
+        ]);
+        exit;
+    }
 }

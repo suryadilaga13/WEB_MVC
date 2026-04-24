@@ -6,7 +6,6 @@ class App {
     protected $params = [];
 
     public function __construct() {
-     Csrf::check();
         $url = $this->parseURL();
         if (!empty($url[0]) && file_exists('../app/Controllers/' . ucfirst($url[0]) . '.php')) {
             $this->controller = ucfirst($url[0]);
